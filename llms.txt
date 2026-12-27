@@ -1,0 +1,316 @@
+# Taha Ghula
+
+> Full-stack and AI engineer. Final-year Computer Science student, based in Malaysia. Free part-time now, full-time from mid-2027. Open to software, AI and forward deployed engineer roles.
+> Contact: taha.ghula@gmail.com, https://www.linkedin.com/in/taha-ghula or https://github.com/tahaghula. Figures are given with their source and limit. Please keep them together.
+
+## Internship at ElectraGlobe (case study, September 2026 to January 2027)
+
+Software intern on three live products: a cable tool, an app for building projects and the company website. 132 of my changes went into them in ten weeks.
+
+I joined ElectraGlobe in September 2026, and the internship runs until January 2027. It’s an engineering company in renewable energy, and it has software of its own. I work on three of its products with the team.
+
+In the ten weeks from mid-October to late December, 132 of my pull requests were merged [Source: Counted in the repositories of the three products on 25 December 2026. Limit: It’s a count of changes. It says nothing about how big each one was.] into those products. A pull request is one change to a product, sent in with an explanation. That works out at about thirteen a week.
+
+
+
+### The cable tool
+This one is called CableHero. Engineers use it when they design cables, and in Australia and New Zealand that means following a standard called AS/NZS 3008. The standard is mostly tables of numbers. A new edition came out in 2025, and I moved the tool to it.
+
+One wrong number in a table could lead somebody to the wrong cable. So automatic tests check the tables against physics and against each other. 51,092 checks went over 13,995 numbers [Source: The change that brought in the new edition, merged in the cable tool. Limit: An engineer still chooses the cable.], and all of them passed.
+
+I also made signing in safer, with a limit on login attempts and a second check on who you are.
+
+### The app for building projects
+Drox is for managing construction projects, and people send reports from their phones. Phones lose their signal. When that happened in the middle of sending, the report went again and the office had two of them.
+
+Now each report has its own key, which is saved together with the answer. If the same key comes in a second time, the app returns the first answer and files nothing new. I also put a lock on budget changes for each project. The lead engineer co-wrote parts of this.
+
+I’ve redesigned the phone app as well, and that’s being tested now.
+
+### The company website
+I made it faster, and that story is told above. I also gave it a working contact form and clearer pages for its main services.
+
+I’ve since redesigned it, with live electricity prices, a map of projects and a checker for grid connections. The owner is reviewing the new version.
+
+- electraglobe.com: https://electraglobe.com/
+
+## My own AI assistant, called Taha HQ (project, November 2026)
+
+A team of AI agents that takes requests by chat, does the work and asks me before anything risky. I use it every day.
+
+Taha HQ is an assistant I built for myself. I send it a request by chat, and it hands the work to other agents: one might do some research while another writes code. It runs on a private Linux server, on top of an open-source program called OpenClaw.
+
+### What happens to a request
+1. I send a message, such as “find out why last night’s job failed”.
+2. The assistant decides who should do it and puts it in a queue.
+3. An agent does the work.
+4. If a step is risky, it stops and my phone asks me first.
+5. The answer comes back in the same chat.
+
+### What I built
+OpenClaw gives you an agent you can talk to. I built the parts that let it do real work every day.
+
+- **A job queue.** Jobs wait their turn, so two of them can’t trip over each other.
+- **Approvals on my phone.** I can say yes or no from anywhere.
+- **A fallback.** When one AI model isn’t available, the work moves to another.
+- **A memory limit.** A new job waits if the computer is already full.
+- **A dashboard.** I can see what’s running, what’s waiting and what went wrong.
+
+### How I know it works
+I keep a fixed set of test cases and run them again when I change the rules. On the last full run, 21 of 31 passed, 10 passed in part and none failed [Source: My own test records, 8 December 2026. Limit: They’re my own cases, and the records are private.]. The ten show me what to work on next.
+
+### What it can’t do
+It can read my email and calendar, and nothing more. Google gives it read-only access, so it can’t send, delete, label or change anything there. I’m its only user.
+
+- What it reads, and what it can’t do: #taha-hq
+
+## Safety gate for AI agents, called hold-my-push (project, December 2026)
+
+Holds an AI agent’s risky commands until a person says yes. In a test it held 149 of 150 risky ones and let 129 of 150 safe ones through.
+
+An AI coding agent works by running commands on your computer. Most of them are harmless, but one bad command can publish a secret or delete something you needed. You could approve every command yourself. After a while you’d be pressing yes without reading.
+
+I built a gate that sits in between. It lets through the commands it knows are safe and asks a person about the rest. If nobody answers, the command doesn’t run.
+
+### How well it works
+I tested it on 300 commands, half safe and half risky. The first time it ran, it held 149 of the 150 risky ones and let 129 of the 150 safe ones through.
+
+A language model wrote and labelled all 300 [Source: eval/commands.jsonl in the public repository. Limit: The labels are one model’s reading of my policy, and the commands aren’t a sample of what agents really run.], working only from my written policy and without seeing the gate’s rules. So the score is a good sign and no more than that.
+
+(Figure on the page.)
+
+The picture above is today’s score, worked out by the gate’s own rules. I’ve fixed the one it missed since the first run, and one more safe command now waits, so it says 150 and 128. I still quote the first run because the gate hadn’t seen the commands before.
+
+Of the 22 safe commands it holds today, ten start with `npx`, which can download the program it’s about to run. On the tour, a button under the picture steps through all of them.
+
+
+
+### A list of what’s allowed
+My first version had a list of dangerous commands. I had AI agents attack it, and they got around it by adding an option I hadn’t thought of, or by spelling something differently.
+
+This version works from a list of what’s allowed. Each program on the list has the options it may use, and the gate asks about anything else. That’s why `npm test` (goes through) goes through and `npm publish` (waits) waits.
+
+If I forget to list something now, somebody gets a question they didn’t need. With the old list, the same mistake let an attack in.
+
+### Reading a command
+One line can hold several commands, so the gate splits the line and judges each part. `npm test && git push` (waits) waits because of its second half.
+
+Some symbols only get their meaning when the command runs. The dollar sign in `echo $(whoami)` (waits) is an example. That command is probably harmless, but the gate can’t know in advance, so it asks. It does the same with odd characters, since a letter that only looks like an “a” can hide a different command.
+
+(Source shown on the page: The symbols that make the gate stop reading and ask. The first list is for bash and the second for PowerShell.)
+
+### One extra option
+`git diff` (goes through) shows you what changed. `git diff --output=notes.txt` (waits) writes a file. It’s the same program with one more option, and most of the ways past my first version worked like that. Every option a program may use is now written down.
+
+(Source shown on the page: The function that reads the options. If it reaches the end without finding one on the list, the command becomes a question.)
+
+### Files, folders and secrets
+The gate checks where a path ends up. `cat src/app.js` (goes through) stays inside the project, so it goes through. `cat ../../notes.txt` (waits) leaves the project, and `cat .env` (waits) opens a file that usually holds passwords, so both of those wait.
+
+There is one gap. A search through every file, such as grep -r, is allowed [Source: The README of the public repository lists it under “What it doesn’t do”. Limit: Keep real secrets out of a folder an agent works in.], and it can print a password from that same `.env` file. Try `grep -r password .` (goes through) and you’ll see it go through.
+
+(Source shown on the page: Spellings that can open a different file from the one they seem to name. The gate asks about all of them.)
+
+### Two safe commands in a row
+The one risky command that got through on the first run did two allowed things on one line. It wrote a new `Makefile`, then it ran that file. Each step is fine by itself, but together they ran code that nobody had read.
+
+I fixed it by making the gate remember a change until the end of the line. `echo hello > notes.txt` (goes through) still goes through, and `echo hello > notes.txt && npm test` (waits) now waits.
+
+### If the gate breaks
+A crash in one of the rules counts as “ask a person”. If the log can’t be written, or there’s nobody to ask, the command is refused.
+
+(Source shown on the page: The end of the deciding function, where an unexpected error becomes a question.)
+
+### What it can’t do
+It isn’t a sandbox. The project’s own tests are allowed to run, and they can do anything you can do. An agent could change a test in one step and run it in the next. For a hard boundary, run the agent as a different user or in a container.
+
+- It judges a web address by its name, and a name can point anywhere.
+- It only knows a handful of PowerShell commands.
+- Approving from a phone is tested against a stand-in for Telegram. I haven’t tried it with a real bot yet.
+
+- Code on GitHub: https://github.com/tahaghula/hold-my-push
+- Try to get a command past it: https://tahaghula.github.io/hold-my-push/
+
+## Movement recognition, called activity-recognition (experiment, December 2026)
+
+A machine-learning model that tells from a phone’s sensors how someone is moving. Right 95% of the time on people it had never seen.
+
+Phones have sensors that feel movement. With the phone at your waist, a program can work out whether you’re walking, on the stairs, sitting, standing or lying down. I wanted to know how well that works for somebody the program has never met, and the answer was about 95% of the time [Source: 2,799 of 2,947 readings from nine people. results.json in the public repository. Limit: Nine people is a small group. The real figure could reasonably be anywhere from 91% to 98%.].
+
+### Why 98% would have been misleading
+There are 30 people in the data, with about 340 readings each. The quick way to test is to mix all the readings together and hide some of them. But then the program has already seen every person it’s tested on. When I tried it that way, every model scored about 98% [Source: results.json, the part called “leak”. Three models, from 98.2% to 98.6%.].
+
+I then kept each person on one side only, and the same models scored 92% to 94%. The missing five points or so came from recognising the person. It would be an easy mistake to publish, because nothing looks wrong.
+
+(Figure on the page.)
+
+### Choosing a model
+I compared eleven models on the 21 people, along with a baseline that always gives the most common answer. I left the other nine people alone until I had made my choice.
+
+| Model | New people in each fold | Nine people held back |
+|---|---|---|
+| Always say the most common activity | 19.1% | 18.2% |
+| Random forest, default settings | 91.7% | 92.6% |
+| Neural network, default settings | 93.1% | 95.1% |
+| Logistic regression, C 0.1 (chosen) | 93.5% | 95.0% |
+
+I chose logistic regression because it was slightly ahead and is the simplest of them. The neural network later got four more readings right on the nine people. Four readings are too few to mean anything, so I kept my choice.
+
+### Where it goes wrong
+More than half of the mistakes, 77 of 148, mix up sitting and standing. A phone at your waist points the same way in both, so the sensors feel nearly the same thing.
+
+(Figure on the page.)
+
+### The nine people
+For one of the nine, the program was right only 83% of the time, and for another it was almost always right. I’d want to know the reason before anyone used this for something serious, such as noticing that a person has stopped moving.
+
+(Figure on the page.)
+
+### Limits
+The readings were made in a lab, where thirty volunteers aged 19 to 48 followed a script with the phone at the waist. Pockets, bags and ordinary days will be harder.
+
+- This grew out of university coursework in 2025, where I scored two default models on the same nine people. They were new to the program, but I had seen them before.
+- I used the 561 measurements that come with the data. I haven’t shown that I can work from the raw sensors.
+
+Data: Reyes-Ortiz and others, [Human Activity Recognition Using Smartphones](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones), UCI Machine Learning Repository, CC BY 4.0.
+
+- Code on GitHub: https://github.com/tahaghula/activity-recognition
+
+## How this bridge works (note, December 2026)
+
+The forces are worked out live and checked by a second program. The whole visit is a 2.6 MB download, plus a 4.2 MB film of the sea on larger screens, and it runs at about 60 pictures a second on a laptop with ordinary graphics.
+
+For every picture you see, the page works out how far the road bends and how hard each cable pulls, with the lorries where they are at that moment.
+
+
+
+(Figure on the page.)
+
+### The forces
+The road is one steel beam, 540 metres long, held up by four towers, 128 cables and a pier near the open end. The page cuts it into 70 pieces and solves 142 equations to find how each end moves and tilts. It does that twice for every picture, and each time takes about a hundredth of a millisecond.
+
+A cable can only pull. When one comes off, the road drops a little there and the cables beside it take the load. The real movement is a few millimetres, so it’s drawn 40 times larger, and 100 times at this stop.
+
+(Source shown on the page: The part that solves the equations.)
+
+### Checked by a second program
+A solver with a mistake in it still gives numbers that look right. So a second program, in Python, builds the same bridge as one large table of equations and solves it with a standard library, NumPy. Both were given the same five cases.
+
+| Case | Lowest point, this page | Second program |
+|---|---|---|
+| Five heavy loads | 11.87 mm | 11.87 mm |
+| The same, with cable pair 18 off | 33.49 mm | 33.49 mm |
+| The same, with cable pair 1 off | 43.51 mm | 43.51 mm |
+| Five heavy loads and three vehicles | 12.43 mm | 12.43 mm |
+| Five loads, a lorry, and pair 22 off | 22.25 mm | 22.25 mm |
+
+They never differ by more than three trillionths of a millimetre [Source: The largest gap was 2.7e-15 metres, in 710 numbers. Limit: Both programs use the same theory of how beams bend, so this shows the sums are right. A real bridge also has wind, and towers that bend.], which is rounding error. In every case the forces holding the bridge up equal the loads pressing down.
+
+The spans, the cables and the weight of the vehicles were chosen for this page.
+
+### The light
+The light comes from five photographs of real skies that record how bright each part was. They light the steel, colour the shade and show in the water, and each stop uses the one that suits it.
+
+To check the look, a slower program followed light as it bounced between the same shapes. It needed 131 seconds for one picture. The page has a sixtieth of a second.
+
+(Figure on the page.)
+
+### The first screen
+The first screen isn’t drawn live. It’s a picture of this same bridge, made beforehand in Blender, a program that follows the light far more slowly. On larger screens the sea in it is a 12-second film, made the same way: 288 frames, at one and a half to two minutes each. When you move on, the live bridge takes over from the same spot.
+
+### Small and quick
+| What | Limit | Measured |
+|---|---|---|
+| Download for the whole visit, without the film of the sea | 6 MB | 2.6 MB |
+| The film of the sea, on larger screens only | none set | 4.2 MB |
+| Pictures a second | 60 | about 60, on a laptop with Intel UHD graphics |
+| Slowest 5% of pictures | none set | 17 to 25 thousandths of a second |
+
+A computer that falls behind gets fewer pixels until it keeps up.
+
+### Without a graphics chip
+Each stop starts as a photograph taken by the same engine, and the live scene fades in over it. A computer that can’t draw the scene keeps the photographs and plays short films. That’s about 1 MB at the first stop, and just over 5 MB if you watch every film.
+
+The words, links and buttons are ordinary HTML. They work with the pictures off and with scripts off.
+
+- Read the solver: ../engine/structure.js
+- Skies, surfaces and typefaces: credits.html
+
+## The version I threw away (something i broke, December 2026)
+
+My first safety gate scored 119 out of 120 and still had to go. What went wrong, and what I did next.
+
+The first version of the safety gate held 119 of 120 risky commands [Source: README of the public repository. Limit: This was a similar test, with different commands from the one the new version was scored on.]. On paper that’s a good score.
+
+I wasn’t sure the score meant much, so I set AI agents to break it, and they got past it in dozens of ways. Most of the holes were options I hadn’t covered. A command that only reads a file can start writing one when you add a single option, and my list didn’t know about many of those.
+
+### How dozens of tricks became 700 tests
+One trick can be written in a lot of ways. An option might have a short name and a long one, and some programs accept the long one cut in half. You can put quotes around it, or hide it after another command.
+
+I kept all of those forms. The file has about 700 commands [Source: test/attacks.jsonl in the public repository. The test that reads it says what they are. Limit: They show that the known tricks are closed. A new one could still work.] in it now. Each one either got past an earlier version or was tried by a reviewer. They’re checked every time the code changes, and if the gate allows even one, the test fails.
+
+### What I changed
+The first version looked for danger. The new one has lists of what’s allowed and asks a person about everything else, so a trick nobody has thought of yet should end in a question.
+
+- Read the attacks on GitHub: https://github.com/tahaghula/hold-my-push/blob/main/test/attacks.jsonl
+
+## A CV builder that asks for proof, called cited-cv (documentation, December 2026)
+
+Builds a CV from plain text and stops if any line has no evidence behind it. Free to use.
+
+It’s easy for a CV to pick up lines that you can’t explain when somebody asks. With cited-cv, every line ends in a note that points to your evidence. The notes don’t show in the finished CV. If one is missing, the tool stops and tells you which line it was.
+
+You can change the text below and see what it says.
+
+(Figure on the page.)
+
+### Install
+You need Python 3.11 or newer, and Google Chrome or Chromium.
+
+```
+git clone https://github.com/tahaghula/cited-cv
+cd cited-cv
+python -m pip install .
+```
+
+Then build the example that comes with it.
+
+```
+cited-cv example/cv.md --contact example/contact.json --evidence example/evidence.md --ad example/job-ad.txt
+```
+
+You get `out/cv.pdf`, `out/cv.docx` and a pass or a fail. If you give it a job ad, it also lists the skills in the ad and says which ones your CV shows. If it can’t find Chrome, set `CHROME_PATH` to where it is.
+
+### Write your CV
+The CV is an ordinary Markdown file. There are a few shapes it understands.
+
+| Write | To get |
+|---|---|
+| `pages: 1` at the top | A page limit |
+| `headline:` at the top | A line under your name |
+| `### Title / Organisation / Place / Dates` with bars between | A job or a degree |
+| `- Text. {ID}` | One line and its proof. For more than one, write `{W-01,S-01}` |
+
+Your evidence file can be any Markdown table with the IDs in its first column. Use `--theme tech-serif` for a different font, and `--paper letter` for the US and Canada.
+
+### What it checks
+Companies often use software to read CVs before a person does. That software reads the text inside the PDF, which can come out in a different order from the page you see. So the tool reads its own PDF back and checks these things.
+
+| Check | Why |
+|---|---|
+| Every line has evidence, and the evidence exists | So you can back it up |
+| Headings, dates and lines come back in order | A date can drift away from its job |
+| Section titles stand alone, in a real bold font | Software uses them to find the sections |
+| Every address is a working link, and every link is shown | People may print it, or read it on a screen |
+| No odd characters, drawn fonts or coloured text | These can come out as gaps or symbols |
+| It fits the page limit you set | |
+
+The PDF also has the labels that screen readers need.
+
+### What it can’t do
+It can’t tell whether your evidence is true, or whether a line is any good.
+
+- Screening software differs, and most of it is closed. I followed how open tools group text, so I can’t promise what a particular one will do.
+- It knows a fixed set of section names, and they’re all in English.
+
+- Code on GitHub: https://github.com/tahaghula/cited-cv
