@@ -32,6 +32,56 @@ Fewer pages means less work, but it doesn’t always mean faster. The game also 
 - Play the game: https://tahaghula.github.io/beat-the-planner/
 - Code on GitHub: https://github.com/tahaghula/beat-the-planner
 
+## The last ticket, sold twice, called sold-twice (game, December 2026)
+
+Two people buy the last ticket. Decide whose step comes next and try to sell it twice, then see which fixes really work.
+
+Two people press Buy at the same moment, and there is one ticket left. Each line of the shop’s code is right on its own. Whether it sells the ticket twice depends on whose step comes next, and here you decide that. It’s drawn as a comic, one panel for each step.
+
+After your first ending, the page shows every order the steps can happen in, and five ways to write the same shop.
+
+### The usual fix isn’t one
+Written the usual way, 60 of 64 orders [Source: docs/how-it-was-measured.md in the public repository. Limit: These are possible orders. How often they happen depends on how busy the shop is, and I didn’t measure that.] sell the ticket twice. Many people then add a second look just before the ticket is taken. That leaves the gap open, and now some people also pay and get nothing: 184 of 188 orders go wrong.
+
+Two ways never fail here. One locks the ticket until the first person is done, so everybody else waits for the bank. The other looks and takes in a single step.
+
+### Checked on a real database
+The page works on a small copy of the database. So the tests send the SQL shown on the page to a real PostgreSQL, in all 280 orders, and compare every step. Where the page makes somebody wait, they check that PostgreSQL makes that person wait too.
+
+### What I learned
+- **The real database found my mistake.** One of the five ways read the number of tickets from the wrong table. The page looked right. The replay didn’t match in any of that way’s 20 orders.
+- **A test can hide a fault.** Mine sent a command that was missing on the page, so nobody noticed until a review. Now the test only sends what the page shows.
+
+### Limits
+There are only two buyers and one ticket, and the payment always works. A real payment can fail or arrive twice, and that needs its own protection.
+
+- Play it: https://tahaghula.github.io/sold-twice/
+- Code on GitHub: https://github.com/tahaghula/sold-twice
+
+## An agent that asks before it pays, called one-yes (project, December 2026)
+
+A help desk agent that asks a person before each refund. One yes pays one refund, also after a crash. Built with LangGraph and by hand.
+
+This agent works at the help desk of a made-up shop. It looks up orders by itself, but it has to ask a person before it pays any money back. The person sees the order, the customer’s own words and the reason, and says yes or no.
+
+Some AI job ads ask for LangGraph by name. I wanted to know what it does for you and what is still your job. So I built the agent twice, once with LangGraph and once by hand, and gave both the same tests.
+
+### A second yes
+LangGraph stops for a person and picks up again very well. But if you continue it the plain way, an answer goes to whatever question is waiting by then. In a small test, pressing yes twice [Source: test/contract.mjs in the public repository. Limit: It happened with the plain way of resuming. LangGraph can also take the id of the question, and then a second yes doesn’t reach the next one.] approved the next refund as well, which nobody had seen. Here every answer belongs to one question, and only the first one counts.
+
+### Killed on purpose
+A computer can stop at any moment, also between paying and writing down that it paid. So a test stops the agent just before and just after every write and every reply of the model, 126 times with LangGraph and 38 times by hand. Then it opens the agent again and counts the money.
+
+### What I learned
+- **Never let the model decide who gets paid.** In my first version, two almost equal ids from the model could make a yes for one order pay another one. A review found it. Now those ids decide nothing about money.
+- **Test the no as well.** My first crash test only ever said yes, so it couldn’t notice a no that was ignored.
+- **By hand was a little shorter.** For an agent this small I’d write it by hand. With several steps side by side, or a team that knows it, I’d take LangGraph.
+
+### Limits
+It runs on one computer, there is no sign-in, and no real money moves. I’ve tried each version once with a real AI model. The tests use a simple stand-in.
+
+- Code on GitHub: https://github.com/tahaghula/one-yes
+
 ## Internship at ElectraGlobe (case study, September 2026 to January 2027)
 
 Software intern on three live products: a cable tool, an app for building projects and the company website. 132 of my changes went into them in ten weeks.
