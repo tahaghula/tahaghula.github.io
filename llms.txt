@@ -3,6 +3,35 @@
 > Full-stack and AI engineer. Final-year Computer Science student, based in Malaysia. Free part-time now, full-time from mid-2027. Open to software, AI and forward deployed engineer roles.
 > Contact: taha.ghula@gmail.com, https://www.linkedin.com/in/taha-ghula or https://github.com/tahaghula. Figures are given with their source and limit. Please keep them together.
 
+## A game about database indexes, called beat-the-planner (game, December 2026)
+
+Pick an index and race it against a real PostgreSQL database, running in your browser. In the last round, you can beat it.
+
+An index helps a database find rows without reading everything. Choosing the right one is hard to learn, because you rarely see what a wrong one costs. So I made it a game. Each index is a lane on a toll road, and every car drives as far as its index had to read.
+
+You play eight rounds. For each one you get a question and three indexes, and you pick a lane.
+
+### What is real
+A full PostgreSQL runs inside the page, so there is no server and nothing you do is sent anywhere. The table has 50,000 made-up trips on exactly 1,000 pages. When you pick, the database creates each index, runs the query and counts the pages it visited.
+
+You can open the plan behind every result and read what the database did.
+
+### Beating the database
+PostgreSQL has a planner, the part that normally chooses the index for you. It’s very good. In the last round it’s wrong.
+
+The question asks for the five oldest unpaid trips. The planner expects unpaid trips to be spread over the whole year, so it reads from January and plans to stop early. But all 501 of them are in the last eight days of December. It ends up at 1,116 page visits [Source: docs/how-it-was-measured.md in the public repository.], where the index on payment needs 22 [Source: The same table. It’s one query on one made-up table. Limit: It shows a real weakness of the planner. It doesn’t mean the planner is usually wrong.].
+
+### What I learned
+- **Count pages instead of time.** Times changed with every run. Page counts came out the same in every browser I tried.
+- **Half a second is enough for a bug.** The result waits while a taxi drives to its lane. If the database crashed in that moment, the late result could freeze the game. A review found it, and I fixed it.
+- **A smaller download is a better game.** I took 4 MB of old log out of the database file, then had the build compare all 50,000 rows with the original.
+
+### Limits
+Fewer pages means less work, but it doesn’t always mean faster. The game also leaves out what indexes cost in a real database, where they take space and slow down writing. I tried it on an iPhone 13 Pro, and an old phone may run out of memory.
+
+- Play the game: https://tahaghula.github.io/beat-the-planner/
+- Code on GitHub: https://github.com/tahaghula/beat-the-planner
+
 ## Internship at ElectraGlobe (case study, September 2026 to January 2027)
 
 Software intern on three live products: a cable tool, an app for building projects and the company website. 132 of my changes went into them in ten weeks.
