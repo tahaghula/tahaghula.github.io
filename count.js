@@ -1,0 +1,10 @@
+// A private count of visits: which page, which site it was reached from, and the few clicks that matter. No cookies, no name, no screen size, and nothing is shown on the page.
+// ON is the only switch. Off: nothing is sent, and the line on the credits page is left out (tools/build.mjs reads it). Blocked or without a connection the page works the same.
+const ON = false, HOST = 'tahaghula.github.io', TO = 'https://tahaghula.goatcounter.com/count';
+const mine = () => { try { if (location.hash === '#my-own-visits') { localStorage.setItem('not-counted', '1'); alert('Visits from this browser are not counted any more.'); } return localStorage.getItem('not-counted') === '1'; } catch { return false; } };
+if (ON && location.hostname === HOST && !mine() && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.sendBeacon) {
+  const send = (path, event) => { try { const from = document.referrer && new URL(document.referrer).origin; navigator.sendBeacon(TO + '?' + new URLSearchParams({ p: path, t: event ? path : document.title, ...(event ? { e: 'true' } : from && from !== location.origin ? { r: from } : {}), rnd: Math.random().toString(36).slice(2, 7) })); } catch { /* counting never gets in the way */ } };
+  const opened = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && document.getElementById(id)?.closest('.item')) send('open ' + id, true); };
+  send(location.pathname); opened(); addEventListener('hashchange', opened);
+  document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.href, what = a.hasAttribute('download') || /cv\.pdf$/.test(h) ? 'cv download' : h.startsWith('mailto:') ? 'email' : /linkedin\.com/.test(h) ? 'linkedin' : /^https:\/\/github\.com\//.test(h) ? 'github ' + h.split('/').slice(4, 5).join('') : /^https:\/\/tahaghula\.github\.io\/[a-z]/.test(h) && a.origin + a.pathname.split('/')[1] !== location.origin + location.pathname.split('/')[1] ? 'play ' + a.pathname.split('/')[1] : null; if (what) send(what.trim(), true); }, { capture: true });
+}

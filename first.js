@@ -24,5 +24,68 @@ export function swell(box, go) {
 }
 /** Lays the film exactly over its part of the picture. */
 export function beside(box) { const i = box.firstChild, v = box.querySelector('video'); if (!v) return; const h = parseFloat(i.style.height), part = 618 / 1546; Object.assign(v.style, { left: i.style.left, width: i.style.width, top: parseFloat(i.style.top) + h * (1 - part) + 'px', height: h * part + 'px' }); }
-/** How much of the photographer's view the pictures show: left, right, top, bottom. D:\portfolio-3d\render\masters.mjs renders exactly this. */
+/** How much of the photographer's view the pictures show: left, right, top, bottom. */
 export const PART = { wide: [-.150, .0625, .080, -.056], tall: [-.086, .0905, .100, -.262] };
+
+/** Available with the opening picture, even before the tour module arrives.
+ * The film starts almost stationary. Carry the same camera move across the cut. */
+export function departure(box) {
+  const root = document.documentElement;
+  if (!root.classList.contains('js') || !box.firstElementChild) return;
+  let move, following = false, frame;
+  // Share one easing clock with the film. Scaling the already painted layer
+  // here avoids rasterising it at the final zoom on the first gesture.
+  function paint() {
+    box.camera();
+    if (move.playState === 'running') frame = requestAnimationFrame(paint);
+  }
+  box.begin = () => {
+    if (following) { following = false; move.play(); paint(); return; }
+    if (move || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        navigator.connection?.saveData || window.visit?.calm || root.dataset.at !== 'hero') return;
+    try { if (sessionStorage.still === '1') return; } catch {}
+    move = box.animate([{}, {}],
+      { duration: 2800, easing: 'cubic-bezier(.27,.65,.36,.95)', fill: 'forwards' });
+    frame = requestAnimationFrame(paint);
+    if (!window.visit) {
+      const link = document.createElement('link');
+      Object.assign(link, { rel: 'preload', as: 'image', type: 'image/avif', href: 'pictures/at-internship' + (innerWidth / innerHeight < .8 ? '-tall' : '') + '.avif' });
+      document.head.append(link);
+    }
+  };
+  // A finger can slide the picture a little and put it back without committing.
+  box.follow = fraction => {
+    if (!fraction) { if (following) box.finish(); return; }
+    if (!move) box.begin();
+    if (!move) return;
+    if (!following) { cancelAnimationFrame(frame); move.pause(); following = true; }
+    move.currentTime = fraction * 235; paint();
+  };
+  box.finish = () => {
+    cancelAnimationFrame(frame);
+    move?.cancel(); move = null; following = false;
+    box.style.removeProperty('transform');
+  };
+  // Reading the animation clock avoids forcing a new layout on each frame.
+  // The film can request a frame before paint runs. Update the still at
+  // that instant too, so both layers use the same zoom even on a late frame.
+  box.camera = () => {
+    if (!move) return 1;
+    const zoom = 1 + .082 * (move.effect.getComputedTiming().progress || 0);
+    box.style.transform = 'scale(' + zoom + ')';
+    return zoom;
+  };
+  function earlyClick(e) {
+    if (window.visit || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (!e.target.closest('.first [href="#at-internship"], .trip .on')) return;
+    box.begin();
+    if (e.target.closest('.trip .on')) document.getElementById('at-internship')?.scrollIntoView({behavior:'instant'});
+  }
+  function earlyScroll() {
+    if (!window.visit && scrollY > innerHeight * .16 && scrollY < innerHeight * 2.7) box.begin();
+    if (!window.visit && scrollY === 0) box.finish();
+  }
+  addEventListener('click', earlyClick);
+  addEventListener('scroll', earlyScroll, { passive: true });
+  box.ready = () => { removeEventListener('click', earlyClick); removeEventListener('scroll', earlyScroll); };
+}

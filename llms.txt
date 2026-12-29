@@ -1,6 +1,6 @@
 # Taha Ghula
 
-> Full-stack and AI engineer. Final-year Computer Science student, based in Malaysia. Free part-time now, full-time from mid-2027. Open to software, AI and forward deployed engineer roles.
+> Full-stack and AI engineer. Final-year Computer Science student in Malaysia. I can work part-time now and full-time from mid-2027. Open to software and AI engineer roles.
 > Contact: taha.ghula@gmail.com, https://www.linkedin.com/in/taha-ghula or https://github.com/tahaghula. Figures are given with their source and limit. Please keep them together.
 
 ## A game about database indexes, called beat-the-planner (game, December 2026)
@@ -32,6 +32,30 @@ Fewer pages means less work, but it doesn’t always mean faster. The game also 
 - Play the game: https://tahaghula.github.io/beat-the-planner/
 - Code on GitHub: https://github.com/tahaghula/beat-the-planner
 
+## An agent that asks before it pays, called one-yes (project, December 2026)
+
+A help desk agent that asks a person before each refund. One yes pays one refund, also after a crash. Built with LangGraph and by hand.
+
+This agent works at the help desk of a made-up shop. It looks up orders by itself, but it has to ask a person before it pays any money back. The person sees the order, the customer’s own words and the reason, and says yes or no.
+
+Some AI job ads ask for LangGraph by name. I wanted to know what it does for you and what is still your job. So I built the agent twice, once with LangGraph and once by hand, and gave both the same tests.
+
+### A second yes
+LangGraph stops for a person and picks up again very well. But if you continue it the plain way, an answer goes to whatever question is waiting by then. In a small test, pressing yes twice [Source: test/contract.mjs in the public repository. Limit: It happened with the plain way of resuming. LangGraph can also take the id of the question, and then a second yes doesn’t reach the next one.] approved the next refund as well, which nobody had seen. Here every answer belongs to one question, and only the first one counts.
+
+### Killed on purpose
+A computer can stop at any moment, also between paying and writing down that it paid. So a test stops the agent just before and just after every write and every reply of the model, 126 times with LangGraph and 38 times by hand. Then it opens the agent again and counts the money.
+
+### What I learned
+- **Never let the model decide who gets paid.** In my first version, two almost equal ids from the model could make a yes for one order pay another one. A review found it. Now those ids decide nothing about money.
+- **Test the no as well.** My first crash test only ever said yes, so it couldn’t notice a no that was ignored.
+- **By hand was a little shorter.** For an agent this small I’d write it by hand. With several steps side by side, or a team that knows it, I’d take LangGraph.
+
+### Limits
+It runs on one computer, there is no sign-in, and no real money moves. I’ve tried each version once with a real AI model. The tests use a simple stand-in.
+
+- Code on GitHub: https://github.com/tahaghula/one-yes
+
 ## The last ticket, sold twice, called sold-twice (game, December 2026)
 
 Two people buy the last ticket. Decide whose step comes next and try to sell it twice, then see which fixes really work.
@@ -58,64 +82,32 @@ There are only two buyers and one ticket, and the payment always works. A real p
 - Play it: https://tahaghula.github.io/sold-twice/
 - Code on GitHub: https://github.com/tahaghula/sold-twice
 
-## An agent that asks before it pays, called one-yes (project, December 2026)
-
-A help desk agent that asks a person before each refund. One yes pays one refund, also after a crash. Built with LangGraph and by hand.
-
-This agent works at the help desk of a made-up shop. It looks up orders by itself, but it has to ask a person before it pays any money back. The person sees the order, the customer’s own words and the reason, and says yes or no.
-
-Some AI job ads ask for LangGraph by name. I wanted to know what it does for you and what is still your job. So I built the agent twice, once with LangGraph and once by hand, and gave both the same tests.
-
-### A second yes
-LangGraph stops for a person and picks up again very well. But if you continue it the plain way, an answer goes to whatever question is waiting by then. In a small test, pressing yes twice [Source: test/contract.mjs in the public repository. Limit: It happened with the plain way of resuming. LangGraph can also take the id of the question, and then a second yes doesn’t reach the next one.] approved the next refund as well, which nobody had seen. Here every answer belongs to one question, and only the first one counts.
-
-### Killed on purpose
-A computer can stop at any moment, also between paying and writing down that it paid. So a test stops the agent just before and just after every write and every reply of the model, 126 times with LangGraph and 38 times by hand. Then it opens the agent again and counts the money.
-
-### What I learned
-- **Never let the model decide who gets paid.** In my first version, two almost equal ids from the model could make a yes for one order pay another one. A review found it. Now those ids decide nothing about money.
-- **Test the no as well.** My first crash test only ever said yes, so it couldn’t notice a no that was ignored.
-- **By hand was a little shorter.** For an agent this small I’d write it by hand. With several steps side by side, or a team that knows it, I’d take LangGraph.
-
-### Limits
-It runs on one computer, there is no sign-in, and no real money moves. I’ve tried each version once with a real AI model. The tests use a simple stand-in.
-
-- Code on GitHub: https://github.com/tahaghula/one-yes
-
 ## Internship at ElectraGlobe (case study, September 2026 to January 2027)
 
-Software intern on three live products: a cable tool, an app for building projects and the company website. 132 of my changes went into them in ten weeks.
+Software intern on three live products: a cable tool, an app for building projects and the company website. I delivered 132 changes in ten weeks.
 
-I joined ElectraGlobe in September 2026, and the internship runs until January 2027. It’s an engineering company in renewable energy, and it has software of its own. I work on three of its products with the team.
-
-In the ten weeks from mid-October to late December, 132 of my pull requests were merged [Source: Counted in the repositories of the three products on 25 December 2026. Limit: It’s a count of changes. It says nothing about how big each one was.] into those products. A pull request is one change to a product, sent in with an explanation. That works out at about thirteen a week.
-
-
+I joined ElectraGlobe in September 2026, and the internship runs until January 2027. It’s an engineering company in renewable energy, and it builds software of its own. I work on three of its products, remotely, with the team. In the ten weeks from mid-October to late December, 132 of my pull requests were merged [Source: Counted in the repositories of the three products on 25 December 2026. Limit: It’s a count of changes. It says nothing about how big each one was.] into those products. A pull request is one change to a product, sent in with an explanation.
 
 ### The cable tool
-This one is called CableHero. Engineers use it when they design cables, and in Australia and New Zealand that means following a standard called AS/NZS 3008. The standard is mostly tables of numbers. A new edition came out in 2025, and I moved the tool to it.
+CableHero helps engineers choose electrical cables. In Australia and New Zealand that means following a standard called AS/NZS 3008, which is mostly tables of numbers. A new edition came out in 2025. New calculations now follow it, and saved ones keep the edition they were made with. That was my change.
 
 One wrong number in a table could lead somebody to the wrong cable. So automatic tests check the tables against physics and against each other. 51,092 checks went over 13,995 numbers [Source: The change that brought in the new edition, merged in the cable tool. Limit: An engineer still chooses the cable.], and all of them passed.
 
-I also made signing in safer, with a limit on login attempts and a second check on who you are.
+I also extended the sums for pulling a cable into place. I checked the bend formulas against a separate numerical solution, and worked on signing in: limits on login attempts, and a second check on who you are.
 
 ### The app for building projects
-Drox is for managing construction projects, and people send reports from their phones. Phones lose their signal. When that happened in the middle of sending, the report went again and the office had two of them.
+Drox is for managing construction projects. People send reports from their phones, often where the signal is poor. So a report has to be safe to send again, and two people have to be able to save at the same moment.
 
-Now each report has its own key, which is saved together with the answer. If the same key comes in a second time, the app returns the first answer and files nothing new. I also put a lock on budget changes for each project. The lead engineer co-wrote parts of this.
-
-I’ve redesigned the phone app as well, and that’s being tested now.
+I made repeated and simultaneous saves safe in the parts I worked on. A report there has its own key, which is saved together with the answer. If the same key comes in a second time, the app returns the first answer and files nothing new. Budget changes in a project take turns. The lead engineer co-wrote parts of this.
 
 ### The company website
-I made it faster, and that story is told above. I also gave it a working contact form and clearer pages for its main services.
 
-I’ve since redesigned it, with live electricity prices, a map of projects and a checker for grid connections. The owner is reviewing the new version.
 
 - electraglobe.com: https://electraglobe.com/
 
 ## My own AI assistant, called Taha HQ (project, November 2026)
 
-A team of AI agents that takes requests by chat, does the work and asks me before anything risky. I use it every day.
+A team of AI agents that takes requests by chat, does the work, and stops before the risky steps on my list until I say yes. I use it every day.
 
 Taha HQ is an assistant I built for myself. I send it a request by chat, and it hands the work to other agents: one might do some research while another writes code. It runs on a private Linux server, on top of an open-source program called OpenClaw.
 
@@ -123,7 +115,7 @@ Taha HQ is an assistant I built for myself. I send it a request by chat, and it 
 1. I send a message, such as “find out why last night’s job failed”.
 2. The assistant decides who should do it and puts it in a queue.
 3. An agent does the work.
-4. If a step is risky, it stops and my phone asks me first.
+4. If a step is on my list of risky ones, it stops and my phone asks me first. I’m still tightening that list.
 5. The answer comes back in the same chat.
 
 ### What I built
@@ -257,9 +249,9 @@ Data: Reyes-Ortiz and others, [Human Activity Recognition Using Smartphones](htt
 
 ## How this bridge works (note, December 2026)
 
-The forces are worked out live and checked by a second program. The whole visit is a 2.6 MB download, plus a 4.2 MB film of the sea on larger screens, and it runs at about 60 pictures a second on a laptop with ordinary graphics.
+The tour is a film of this bridge, made beforehand. Take a cable off and it becomes a live model, with the forces worked out as you watch and checked by a second program.
 
-For every picture you see, the page works out how far the road bends and how hard each cable pulls, with the lorries where they are at that moment.
+For every picture of the live bridge, the page works out how far the road bends and how hard each cable pulls, with the lorries where they are at that moment.
 
 
 
@@ -288,27 +280,30 @@ They never differ by more than three trillionths of a millimetre [Source: The la
 The spans, the cables and the weight of the vehicles were chosen for this page.
 
 ### The light
-The light comes from five photographs of real skies that record how bright each part was. They light the steel, colour the shade and show in the water, and each stop uses the one that suits it.
+On the live bridge the light comes from photographs of real skies that record how bright each part was. They light the steel, colour the shade and show in the water.
 
-To check the look, a slower program followed light as it bounced between the same shapes. It needed 131 seconds for one picture. The page has a sixtieth of a second.
+To check the look, a slower program followed light as it bounced between the same shapes. It needed 131 seconds for one picture. The live bridge has a sixtieth of a second.
 
 (Figure on the page.)
 
-### The first screen
-The first screen isn’t drawn live. It’s a picture of this same bridge, made beforehand in Blender, a program that follows the light far more slowly. On larger screens the sea in it is a 12-second film, made the same way: 288 frames, at one and a half to two minutes each. When you move on, the live bridge takes over from the same spot.
+### The first screen and the tour
+These aren’t drawn live. They’re pictures and films of this same bridge, made beforehand in Blender, a program that follows the light far more slowly. The camera flies like a heavy drone. It lags a little, leans into the turns and settles before every stop.
+
+The tour has 1,828 of these pictures. The three glides that pass close to a tower or a sign have 60 real ones a second. The others have 24, and a second program fills in the rest. When you take a cable off, the live bridge takes over.
 
 ### Small and quick
-| What | Limit | Measured |
-|---|---|---|
-| Download for the whole visit, without the film of the sea | 6 MB | 2.6 MB |
-| The film of the sea, on larger screens only | none set | 4.2 MB |
-| Pictures a second | 60 | about 60, on a laptop with Intel UHD graphics |
-| Slowest 5% of pictures | none set | 17 to 25 thousandths of a second |
+| What | Measured |
+|---|---|
+| The first screen on a phone | 0.5 MB |
+| Every stop on a phone | 3.7 MB, pictures only |
+| The films of the whole tour, on a laptop | 67 MB, or 15 MB on a slower line |
+| The film of the sea on the first screen | 4.2 MB |
+| Pictures a second, on the live bridge | about 60, on a laptop with Intel UHD graphics |
 
-A computer that falls behind gets fewer pixels until it keeps up.
+A film is only fetched when you’re about to need it. A computer that falls behind on the live bridge gets fewer pixels until it keeps up.
 
-### Without a graphics chip
-Each stop starts as a photograph taken by the same engine, and the live scene fades in over it. A computer that can’t draw the scene keeps the photographs and plays short films. That’s about 1 MB at the first stop, and just over 5 MB if you watch every film.
+### Without films, or without a graphics chip
+With reduced motion or data saver on, every stop is a still picture. A computer that can’t draw the live bridge keeps the pictures too.
 
 The words, links and buttons are ordinary HTML. They work with the pictures off and with scripts off.
 
