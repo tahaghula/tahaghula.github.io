@@ -87,10 +87,14 @@ export function createGlide(box, legs, { start, settle, media, sharp = () => inn
   G.time = 0; G.aside = 0;                                                                         // aside: how far it has moved over for an open page, in window widths
   /** Fetches what the visitor is likely to need next: the way on at once, the way back a little later. */
   G.ahead = (moving) => { if (performance.now() - G.since < 450) return; const n = fetchStill(Math.min(last, G.at + 1)); if (n && n.warm !== n.src && n.complete && n.naturalWidth) { n.warm = n.src; unpack(n).then(() => { for (const s of stills) s.classList.toggle('armed', s === n); }); } if (!moving) return; tidy(); const next = G.at < last ? film(G.at + 1, false) : null; for (const v of Object.values(films)) v.classList.toggle('armed', v === next && v.readyState >= 2); if (G.at && performance.now() - G.since > 1200) film(G.at, true); };
+  const home = (d) => !G.at && d > 0 && d < 1.5 && !document.documentElement.matches('.calm, .flow') && (innerWidth > 600 || innerWidth >= 16 * parseFloat(getComputedStyle(document.body).fontSize));
+  const leave = (want, near, d = want - G.at, far = Math.abs(d)) => far <= (home(d) ? (G.moving ? .035 : .08) : G.moving ? .12 : .5) ? G.at : home(d) ? 1 : far > 1.5 || !G.moving ? near : clamp(G.at + Math.sign(d), 0, last);
+  /** Where the visitor is going, by where the page is now: from rest what sets off, on the way the end of this ride, or another stop when the page has clearly gone back or past the end. */
+  G.goal = (want) => { const near = clamp(Math.round(want), 0, last), g = G.going; if (!g) return leave(want, near); const to = g.back ? g.leg - 1 : g.leg; return (g.back ? want > G.far + .1 || want < to - .6 : want < G.far - .1 || want > to + .6) ? near : to; };
   /** One moment. want: where the page has been scrolled to, as a number between two stops. Returns where the camera is, the same way.
    *  A small scroll is enough to set off. On arrival the page itself is moved to the stop (settle), which nobody sees, because the words stand still. */
   G.step = (want, moving) => {
-    const near = clamp(Math.round(want), 0, last), d = want - G.at;
+    const near = clamp(Math.round(want), 0, last), d = want - G.at; G.moving = moving;
     // If the opening itself is already updating at under 24 fps, prefer
     // the decoded still to six seconds of visibly uneven video.
     if (!G.at && !G.going && d === 0) {
@@ -99,15 +103,14 @@ export function createGlide(box, legs, { start, settle, media, sharp = () => inn
       idleFrame = stamp;
     }
     const threshold = moving ? .035 : .08;
-    const leavingHome = !G.going && !G.at && d > 0 && d < 1.5 &&
-      !document.documentElement.matches('.calm, .flow') && (innerWidth > 600 || innerWidth >= 16 * parseFloat(getComputedStyle(document.body).fontSize));
+    const leavingHome = !G.going && home(d);
     const first = leavingHome && d > threshold;
     if (!G.at && !G.going && !first && d !== G.lastDrag) {
       G.lastDrag = d;
       opening?.follow?.(leavingHome ? d / threshold : 0);
     }
     if (!G.going) {
-      const go = first ? 1 : Math.abs(d) > (moving ? .12 : .5) ? (Math.abs(d) > 1.5 || !moving ? near : clamp(G.at + Math.sign(d), 0, last)) : G.at; G.leaving = go !== G.at;
+      const go = leave(want, near); G.leaving = go !== G.at;
       if (G.leaving && moving && strength && Math.abs(d) <= 1.5) return G.at;
       if (go === G.at) { if (!G.at && !d && G.waits != null) resetOpening(); G.waits = null; return G.at; }
       if (first) { box.classList.add('depart'); opening?.begin?.(); }
@@ -123,22 +126,25 @@ export function createGlide(box, legs, { start, settle, media, sharp = () => inn
         G.waits = null; G.far = want; run(v, leg, back, 0); return G.at; } G.waits ??= performance.now(); if (performance.now() - G.waits < (first ? 140 : 180)) return G.at; }
       G.waits = null; rest(go, 'soft'); if (moving || (first && d < .5)) settle(go); return go;
     }
-    const { v, leg, back, secs } = G.going, to = back ? leg - 1 : leg; if (!moving || v.failed) { rest(moving ? to : near, 'soft'); return G.at; }
+    const { v, leg, back, secs } = G.going, to = back ? leg - 1 : leg; if (!moving) { rest(near, 'soft'); return G.at; }
     if (leg === 1 && !back && G.far > .035 && G.far < .12 && want < .012 && box.classList.contains('depart')) {
       rest(0, 'soft'); settle(0); return 0;
     }
     const t = v.currentTime, now = performance.now();
     // it has run dry: half a second of standing still, and the picture of the stop comes in its place
-    G.dry = t === G.was && !v.ended ? (G.dry ?? 0) + Math.min(50, now - (G.saw ?? now)) : 0; G.was = t; G.saw = now; if (G.dry > 500) { G.dry = 0; rest(to, 'soft'); settle(to); return to; }
+    G.dry = t === G.was && !v.ended ? (G.dry ?? 0) + Math.min(50, now - (G.saw ?? now)) : 0; G.was = t; G.saw = now; const goal = G.goal(want), show = (how = 'soft') => { rest(goal, how); if (want !== goal) settle(goal); return goal; }; if (v.failed || G.dry > 500) return show();
     G.time = back ? secs - t : t; if (leg === 1) G.place(); G.far = back ? Math.min(G.far, want) : Math.max(G.far, want);
-    // a change of mind on the way: the other film goes on from the same place
-    if (!G.turning && Math.abs(want - G.far) > .1) { const o = film(leg, !back); if (o?.readyState >= 1 && !o.failed) { G.turning = true; o.currentTime = clamp(secs - t, 0, secs - .05); o.addEventListener('seeked', () => { G.turning = false; if (G.going?.v !== v) return; v.pause(); G.far = want; run(o, leg, !back, o.currentTime); }, { once: true }); } }
-    // whoever scrolls on past the stop isn't made to wait for the camera: the page is already further, so the picture of that place comes at once
-    if (back ? want < to - .6 : want > to + .6) { rest(near, 'soft'); if (Math.abs(want - near) < .5) settle(near); return near; }
-    if (v.ended || t > secs - .03) { rest(to); if (Math.abs(want - to) < .5 || (want > to) === back) settle(to); return to; }
+    // a change of mind on the way. Back to where the ride began: the other film goes on from the same place, if it finds that place in time. Anywhere else, or too late: the picture comes at once
+    if (goal === to) G.turn = null; else {
+      const o = goal === (back ? leg : leg - 1) ? film(leg, !back) : null, turn = G.turn ??= { since: now };
+      if (!o || o.failed || now - turn.since > 600) return show();
+      if (!turn.asked && o.readyState >= 1) { turn.asked = true; o.currentTime = clamp(secs - t, 0, secs - .05); o.addEventListener('seeked', () => { turn.found = true; }, { once: true }); }
+      if (turn.found) { v.pause(); G.far = want; run(o, leg, !back, o.currentTime); return leg - 1 + clamp(G.time / secs); }
+    }
+    if (v.ended || t > secs - .03) return show(goal === to ? '' : 'soft');
     return leg - 1 + clamp(G.time / secs);
   };
-  function run(v, leg, back, t) { const secs = v.duration || legs[leg - 1].secs; if (!t && v.currentTime) { try { v.currentTime = 0; } catch { /* it is at its start already */ } } G.going = { v, leg, back, secs }; G.dry = 0; G.was = -1; G.time = back ? secs - t : t; box.classList.remove('soft', 'melt'); G.place(); const no = ++turnNo, come = () => { if (no !== turnNo) return; v.classList.add('on'); document.documentElement.classList.add('gliding'); setTimeout(() => { if (no === turnNo) only(v); }, 200); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(come) : v.addEventListener('playing', come, { once: true }); v.play().catch(() => { v.failed = true; }); }
+  function run(v, leg, back, t) { const secs = v.duration || legs[leg - 1].secs; if (!t && v.currentTime) { try { v.currentTime = 0; } catch { /* it is at its start already */ } } G.going = { v, leg, back, secs }; G.turn = null; G.dry = 0; G.was = -1; G.time = back ? secs - t : t; box.classList.remove('soft', 'melt'); G.place(); const no = ++turnNo, come = () => { if (no !== turnNo) return; v.classList.add('on'); document.documentElement.classList.add('gliding'); setTimeout(() => { if (no === turnNo) only(v); }, 200); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(come) : v.addEventListener('playing', come, { once: true }); v.play().catch(() => { v.failed = true; }); }
   /** Whether the way on can start at once: the sea on the first screen waits for that, so that two films never compete for the line. */
   G.primed = () => { const v = G.at < last && films['to-' + legs[G.at].id]; return !!v && (v.failed || ready(v)); };
   /** Enough of the ride: the stop it was going to, now. */
