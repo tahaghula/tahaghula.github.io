@@ -128,7 +128,7 @@ OpenClaw gives you an agent you can talk to. I built the parts that let it do re
 - **A dashboard.** I can see what’s running, what’s waiting and what went wrong.
 
 ### How I know it works
-I keep a fixed set of test cases and run them again when I change the rules. On the last full run, 21 of 31 passed, 10 passed in part and none failed [Source: My own test records, 8 December 2026. Limit: They’re my own cases, and the records are private.]. The ten show me what to work on next.
+I keep a fixed set of test cases. In December, I ran the same ones before and after a change to its rules [Source: My own test records, December 2026. Limit: They’re my own cases, and the records are private.], to check for regressions.
 
 ### What it can’t do
 It can read my email and calendar, and nothing more. Google gives it read-only access, so it can’t send, delete, label or change anything there. I’m its only user.
